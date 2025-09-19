@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Login – Stock Market Consultant Agent</title>
+<style>
+  body{font-family:Segoe UI,Tahoma,sans-serif;background:#f0f2f5;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+  .card{background:#fff;padding:30px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.1);max-width:350px;width:100%}
+  h2{text-align:center;margin-bottom:20px}
+  input{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:6px}
+  button{width:100%;padding:10px;background:#3498db;border:none;color:#fff;border-radius:6px;cursor:pointer}
+  button:hover{background:#2980b9}
+  .link{display:block;margin-top:10px;text-align:center;font-size:0.9rem;color:#3498db;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Login</h2>
+    <input id="login-user" placeholder="Username">
+    <input id="login-pass" type="password" placeholder="Password">
+    <button id="login-btn">Login</button>
+    <span class="link" id="goto-register">New user? Register</span>
+  </div>
+
+  <div class="card" id="register-card" style="display:none;margin-left:20px">
+    <h2>Register</h2>
+    <input id="reg-user" placeholder="Username">
+    <input id="reg-pass" type="password" placeholder="Password">
+    <input id="reg-sec" placeholder="Security answer">
+    <button id="register-btn">Register</button>
+    <span class="link" id="goto-login">Already registered? Login</span>
+  </div>
+
+<script>
+function usersKey(){return 'demo_users_v1'}
+function loadUsers(){return JSON.parse(localStorage.getItem(usersKey())||'{}')}
+function saveUsers(u){localStorage.setItem(usersKey(),JSON.stringify(u))}
+
+document.getElementById('goto-register').onclick=()=>{document.querySelector('.card').style.display='none';document.getElementById('register-card').style.display='block'}
+document.getElementById('goto-login').onclick=()=>{document.querySelector('.card').style.display='block';document.getElementById('register-card').style.display='none'}
+
+document.getElementById('register-btn').onclick=()=>{
+  const u=document.getElementById('reg-user').value.trim();
+  const p=document.getElementById('reg-pass').value;
+  const s=document.getElementById('reg-sec').value.trim();
+  if(!u||!p||!s){alert('Fill all fields');return;}
+  const users=loadUsers();
+  if(users[u]){alert('User exists');return;}
+  users[u]={password:p,secret:s}; saveUsers(users);
+  alert('Registered! Please login.');
+  document.getElementById('goto-login').click();
+};
+
+document.getElementById('login-btn').onclick=()=>{
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const users=loadUsers();
+  if(users[u] && users[u].password===p){
+     localStorage.setItem('demo_current_user',u);
+     window.location.href='main.html';  // redirect to main app after login
+  } else alert('Invalid credentials');
+};
+</script>
+</body>
+</html>
